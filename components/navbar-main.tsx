@@ -127,7 +127,8 @@ function SearchForm({ autoFocus, onSubmitted, className = '' }: { autoFocus?: bo
     e.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
-    router.push(`/cello-music?q=${encodeURIComponent(trimmed)}`);
+    // The whole site: pieces, composers, resources and books (pages/search.tsx).
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
     setQuery('');
     onSubmitted?.();
   };
@@ -139,8 +140,8 @@ function SearchForm({ autoFocus, onSubmitted, className = '' }: { autoFocus?: bo
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search pieces or composers…"
-        aria-label="Search pieces or composers"
+        placeholder="Search everything…"
+        aria-label="Search the whole site"
         autoFocus={autoFocus}
         className="w-full rounded-full border border-gray-300 bg-gray-50 py-2.5 pl-9 pr-4 text-base text-gray-900 transition-colors placeholder:text-gray-500 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 md:py-2 md:text-sm"
       />

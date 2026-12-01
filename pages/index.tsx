@@ -47,7 +47,8 @@ const Home: NextPage = () => {
   const search = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
-    router.push(trimmed ? `/cello-music?q=${encodeURIComponent(trimmed)}` : '/cello-music');
+    // A search covers the whole site (pages/search.tsx); an empty one just opens the catalogue.
+    router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/cello-music');
   };
 
   return (
@@ -74,8 +75,8 @@ const Home: NextPage = () => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 enterKeyHint="search"
-                placeholder="Search by title or composer"
-                aria-label="Search by title or composer"
+                placeholder="Search music, composers, books…"
+                aria-label="Search music, composers, resources and books"
                 className="h-full w-full rounded-xl py-3 pl-10 pr-3 text-gray-900 placeholder:text-gray-500 focus:outline-none"
               />
             </div>
