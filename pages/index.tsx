@@ -10,7 +10,7 @@ import Seo from '@/components/seo';
 const FEATURES: { href: string; src: string; focus?: number; label: string; description: string }[] = [
   {
     href: '/cello-music',
-    src: '/assets/cellist3.png',
+    src: '/assets/cellist3.webp',
     // Without scroll motion, phones show the cello's body (f-holes and bow) rather than the middle of the picture.
     focus: 0.45,
     label: 'Cello Music',
@@ -18,13 +18,13 @@ const FEATURES: { href: string; src: string; focus?: number; label: string; desc
   },
   {
     href: '/featured-databases',
-    src: '/assets/whatsNew.png',
+    src: '/assets/whatsNew.webp',
     label: 'Featured Databases',
     description: 'Music by women, queer, Black, Indigenous, disabled and neurodivergent, and living composers, plus free sheet music.',
   },
   {
     href: '/contribute',
-    src: '/assets/contribute.png',
+    src: '/assets/contribute.webp',
     label: 'Contribute',
     description: 'Suggest a piece or teaching resource for our catalogue.',
   },
@@ -122,6 +122,8 @@ const Home: NextPage = () => {
                     fill
                     priority={index === 0}
                     sizes="(min-width: 768px) 33vw, 100vw"
+                    // Ready-made 1000px WebP copies of the PNGs, served as-is (no image optimization needed).
+                    unoptimized
                     className="object-cover group-hover:scale-105"
                   />
                 </div>

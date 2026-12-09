@@ -177,7 +177,7 @@ const NavbarMain = () => {
       </a>
       <div className="container mx-auto flex h-14 items-center gap-4 px-4 md:h-16">
         <Link href="/" className="flex min-w-0 items-center gap-2.5 md:shrink-0 md:gap-3" aria-label="Cello Repertoire Initiative home">
-          <Image src="/assets/altLogo.png" alt="" width={40} height={39} priority className="h-9 w-9 shrink-0 md:h-10 md:w-10" />
+          <Image src="/assets/altLogo.png" alt="" width={40} height={39} priority unoptimized className="h-9 w-9 shrink-0 md:h-10 md:w-10" />
           {/* Shown on phones (where the links live in the tab bar) and wide screens, not in between. */}
           <span className="truncate bg-brand-gradient bg-clip-text text-base font-bold leading-tight text-transparent md:hidden xl:inline xl:text-lg">
             Cello Repertoire Initiative

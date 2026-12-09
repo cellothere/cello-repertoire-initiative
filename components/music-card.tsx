@@ -4,7 +4,7 @@ import FadeImage from './fade-image';
 import SaveButton from './save-button';
 import LevelBadge from './level-badge';
 import { pieceHref } from '@/lib/instruments';
-import { pieceIllustration as imageFor } from '@/lib/piece-image';
+import { cardIllustration } from '@/lib/piece-image';
 import type { PieceSummary } from '@/lib/types';
 import { formatComposers, parseYear } from '@/utils/musicUtils';
 
@@ -40,9 +40,11 @@ const MusicCard: React.FC<MusicCardProps> = ({
           {/* Book covers and the level illustrations are both portrait, so each is shown whole, like a book on a soft
               backdrop, rather than cropped to the frame. */}
           <FadeImage
-            src={cover_image || imageFor(level, instrumentation)}
+            src={cover_image || cardIllustration(level, instrumentation)}
             alt=""
             fill
+            // The illustrations are ready-made small WebP files; only book covers go through image optimization.
+            unoptimized={!cover_image}
             priority={priority}
             sizes="(min-width: 1280px) 180px, (min-width: 1024px) 22vw, (min-width: 640px) 25vw, 40vw"
             className="object-contain p-3 drop-shadow-md group-hover:scale-105"

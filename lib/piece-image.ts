@@ -65,3 +65,12 @@ export function pieceIllustration(level: string, instrumentation: string[]): str
   if (withPiano) return '/assets/early_beginner_cello_piano.png';
   return '/assets/default_cello_and_piano.png';
 }
+
+/**
+ * The same illustration for the piece cards: a 480px WebP copy (about 20 KB, next to each PNG in public/assets) served
+ * as-is, so the thousands of card views don't go through Vercel's image optimization. The share images keep using
+ * the PNGs. Make a new copy when an illustration is added or changed:
+ * cwebp -q 80 -resize 480 0 public/assets/<name>.png -o public/assets/<name>.webp
+ */
+export const cardIllustration = (level: string, instrumentation: string[]): string =>
+  pieceIllustration(level, instrumentation).replace(/\.png$/, '.webp');
