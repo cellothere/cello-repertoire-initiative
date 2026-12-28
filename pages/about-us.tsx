@@ -33,6 +33,17 @@ const AboutUs: NextPage = () => {
           By featuring works by under-recognized and underrepresented composers, we hope you will discover music that
           resonates with both you and your students.
         </p>
+
+        <div className="mt-10 border-t border-gray-200 pt-8 sm:mt-12">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-teal-700">Behind the initiative</h2>
+          <p className="mt-3 text-xl font-bold text-gray-900 sm:text-2xl">Paul Bergeron</p>
+          <ul className="mt-3 space-y-1 text-base text-gray-700 sm:text-lg">
+            <li>Master of Music in Cello Performance and Suzuki Pedagogy, Cleveland Institute of Music</li>
+            <li>Bachelor of Music in Cello Performance and Music Education, Eastman School of Music</li>
+            <li>Professional cellist and cello teacher</li>
+            <li>Software developer</li>
+          </ul>
+        </div>
       </div>
 
       <section className="border-t border-gray-200 bg-white" aria-label="Get started">
