@@ -130,6 +130,8 @@ export interface LiteratureBook {
   description: string;
   /** URLs for the description's [1], [2]… citation markers. */
   description_sources: string[];
+  /** When the book was added to the Literature page (ISO date), for Recently Added. */
+  added_at?: string;
 }
 
 export type SortKey =

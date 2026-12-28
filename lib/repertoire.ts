@@ -357,7 +357,8 @@ export async function listComposers(): Promise<ComposerSummary[]> {
 
 // The data-entry tool records `added_at`; resources inserted with an ObjectId carry their creation time in it.
 // Older resources with numeric ids have neither, so they never count as new.
-function resourceAddedAt(doc: Document): string | undefined {
+/** When a resource or book was added: its added_at date, or else the time inside its ObjectId. */
+function addedAt(doc: Document): string | undefined {
   if (doc.added_at instanceof Date) return doc.added_at.toISOString();
   if (doc._id instanceof ObjectId) return doc._id.getTimestamp().toISOString();
   return undefined;
@@ -378,6 +379,7 @@ export function toBook(doc: Document): LiteratureBook {
     extra_links: strArray(doc.extra_links).filter((v) => /^https?:\/\//.test(v)),
     description: str(doc.description),
     description_sources: strArray(doc.description_sources),
+    added_at: addedAt(doc),
   };
 }
 
@@ -397,7 +399,7 @@ export function toResource(doc: Document): Resource {
     url: str(doc.url),
     extra_links: strArray(doc.extra_links).filter((v) => /^https?:\/\//.test(v)),
     description_sources: strArray(doc.description_sources),
-    added_at: resourceAddedAt(doc),
+    added_at: addedAt(doc),
   };
 }
 

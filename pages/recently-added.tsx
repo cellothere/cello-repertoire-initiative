@@ -7,14 +7,15 @@ import PageHeader from '@/components/page-header';
 import { CardSkeletonGrid, PieceGrid } from '@/components/piece-results';
 import { EmptyState, ErrorState } from '@/components/state-messages';
 import { useJson } from '@/lib/use-json';
-import type { PieceSummary, Resource } from '@/lib/types';
+import type { LiteratureBook, PieceSummary, Resource } from '@/lib/types';
 import { stripCitations } from '@/components/cited-text';
 import { baseLevel, hostnameOf } from '@/utils/musicUtils';
 
 const NO_PIECES: PieceSummary[] = [];
 const RECENT_DAYS = 30;
-// A short list, so the pieces stay the focus of the page (and on phones, near the top).
+// Short lists, so the pieces stay the focus of the page (and on phones, near the top).
 const RESOURCES_SHOWN = 5;
+const BOOKS_SHOWN = 3;
 // Twelve fills whole rows at every grid width (2, 3 or 4 columns), and so does each step of 24.
 const FIRST_SHOWN = 12;
 const SHOW_MORE = 24;
@@ -85,19 +86,60 @@ function NewResources({ resources }: { resources: Resource[] }) {
   );
 }
 
+/**
+ * Books added to the Literature page in the last month, below New resources. Each links to the book's card there.
+ * Authors are left out on phones and tablets, where both lists sit above the pieces.
+ */
+function NewBooks({ books }: { books: LiteratureBook[] }) {
+  return (
+    <section aria-labelledby="new-books" className="card p-4 sm:p-5">
+      <h2 id="new-books" className="text-base font-bold text-gray-900">
+        New books
+      </h2>
+      <ul className="mt-3 divide-y divide-gray-100">
+        {books.slice(0, BOOKS_SHOWN).map((book) => (
+          <li key={book._id} className="py-2.5 first:pt-0 last:pb-0">
+            <Link
+              href={`/literature?q=${encodeURIComponent(book.title)}`}
+              className="group block rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            >
+              <span className="block font-semibold leading-snug text-gray-900 group-hover:underline">{book.title}</span>
+              {book.authors.length > 0 && (
+                <span className="mt-0.5 hidden text-sm leading-snug text-gray-600 lg:block">{book.authors.join(', ')}</span>
+              )}
+              <span className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+                {book.topic && <span className="truncate text-teal-700">{book.topic}</span>}
+                {book.topic && <span aria-hidden="true">·</span>}
+                <span className="shrink-0">{dayLabel(new Date(book.added_at!))}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href="/literature" className="mt-3 inline-block text-sm font-medium text-teal-700 hover:underline">
+        {books.length > BOOKS_SHOWN ? `${books.length - BOOKS_SHOWN} more new · Browse all books` : 'Browse all books'}
+      </Link>
+    </section>
+  );
+}
+
+/** Items added since `since`, newest first. */
+function addedSince<T extends { added_at?: string }>(items: T[] | undefined, since: number): T[] {
+  return (items ?? [])
+    .filter((item) => item.added_at && new Date(item.added_at).getTime() >= since)
+    .sort((a, b) => b.added_at!.localeCompare(a.added_at!));
+}
+
 const RecentlyAdded: NextPage = () => {
   const { data, error, loading, retry } = useJson<PieceSummary[]>('/api/recentlyAdded');
   const pieces = data ?? NO_PIECES;
   const { data: allResources } = useJson<Resource[]>('/api/resources');
+  const { data: allBooks } = useJson<LiteratureBook[]>('/api/literature');
   // Read the clock once when the page mounts, so re-renders don't shift the cutoff.
   const [since] = useState(() => Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000);
-  const newResources = useMemo(
-    () =>
-      (allResources ?? [])
-        .filter((resource) => resource.added_at && new Date(resource.added_at).getTime() >= since)
-        .sort((a, b) => b.added_at!.localeCompare(a.added_at!)),
-    [allResources, since]
-  );
+  const newResources = useMemo(() => addedSince(allResources, since), [allResources, since]);
+  const newBooks = useMemo(() => addedSince(allBooks, since), [allBooks, since]);
+  const hasSidebar = newResources.length > 0 || newBooks.length > 0;
   const [band, setBand] = useState<string | null>(null);
   // How many cards each day shows; days not listed show FIRST_SHOWN.
   const [shown, setShown] = useState<Record<string, number>>({});
@@ -147,10 +189,12 @@ const RecentlyAdded: NextPage = () => {
       />
 
       <div className="container mx-auto px-4 py-5 md:py-10">
-        <div className={newResources.length > 0 ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10' : ''}>
-          {newResources.length > 0 && (
-            <aside className="mb-6 lg:sticky lg:top-24 lg:order-last lg:mb-0">
-              <NewResources resources={newResources} />
+        <div className={hasSidebar ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10' : ''}>
+          {hasSidebar && (
+            // Sticky beside the pieces on wide screens; it scrolls inside itself if both lists are taller than the window.
+            <aside className="mb-6 space-y-4 lg:sticky lg:top-24 lg:order-last lg:mb-0 lg:max-h-[calc(100vh-7rem)] lg:space-y-6 lg:overflow-y-auto lg:overscroll-contain">
+              {newResources.length > 0 && <NewResources resources={newResources} />}
+              {newBooks.length > 0 && <NewBooks books={newBooks} />}
             </aside>
           )}
           <div className="min-w-0">
