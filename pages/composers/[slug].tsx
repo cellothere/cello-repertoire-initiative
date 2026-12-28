@@ -29,8 +29,8 @@ export const getStaticPaths: GetStaticPaths = async () => ({ paths: [], fallback
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const slug = typeof params?.slug === 'string' ? params.slug : '';
   const page = slug ? await getComposerPage(slug) : null;
-  if (!page) return { notFound: true, revalidate: 600 };
-  return { props: { composer: page.composer, pieces: sortPieces(page.pieces, 'level-asc') }, revalidate: 600 };
+  if (!page) return { notFound: true, revalidate: 3600 };
+  return { props: { composer: page.composer, pieces: sortPieces(page.pieces, 'level-asc') }, revalidate: 3600 };
 };
 
 const plural = (count: number, word: string) => `${count.toLocaleString()} ${word}${count === 1 ? '' : 's'}`;

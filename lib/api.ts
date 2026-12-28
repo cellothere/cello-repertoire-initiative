@@ -1,10 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 /**
- * Let the CDN serve public catalogue data for a few minutes (and stale for a day while it
- * refreshes in the background) so the database isn't hit on every page view.
+ * Let the CDN serve public catalogue data for an hour (and stale for a day while it refreshes in the
+ * background) so the database isn't hit on every page view. Each refresh re-sends the whole response from
+ * the function to the CDN, in every region, and that counts against Vercel's Fast Origin Transfer quota: the
+ * cello catalogue alone is ~1.4 MB, so a 5-minute cache (the old value) used most of the monthly 10 GB.
+ * New or edited pieces therefore show in the lists within an hour.
  */
-export function setPublicCache(res: NextApiResponse, maxAgeSeconds = 300) {
+export function setPublicCache(res: NextApiResponse, maxAgeSeconds = 3600) {
   res.setHeader(
     'Cache-Control',
     `public, max-age=60, s-maxage=${maxAgeSeconds}, stale-while-revalidate=86400`
